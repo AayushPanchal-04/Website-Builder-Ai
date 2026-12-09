@@ -9,6 +9,10 @@ import { setUserData } from '../redux/userSlice'
 function LoginModal({ open, onClose }) {
 const dispatch=useDispatch()
     const handleGoogleAuth=async ()=>{
+        if(!auth){
+            alert("Google sign-in is not configured. Check the Firebase settings in client/.env")
+            return
+        }
         try {
             const result=await signInWithPopup(auth,provider)
             const {data}=await axios.post(`${serverUrl}/api/auth/google`,{
@@ -20,6 +24,8 @@ const dispatch=useDispatch()
             onClose()
         } catch (error) {
             console.log(error)
+            if(error?.code==="auth/popup-closed-by-user") return
+            alert("Login failed: "+(error?.response?.data?.message || error?.code || error?.message))
         }
     }
     return (

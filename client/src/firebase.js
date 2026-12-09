@@ -1,28 +1,30 @@
-// Import the functions you need from the SDKs you need
 import { initializeApp } from "firebase/app";
-// TODO: Add SDKs for Firebase products that you want to use
-// https://firebase.google.com/docs/web/setup#available-libraries
-import {getAuth, GoogleAuthProvider} from "firebase/auth"
-// Your web app's Firebase configuration
+import { getAuth, GoogleAuthProvider } from "firebase/auth"
+
+// All values come from client/.env. The API key, authDomain and projectId
+// must belong to the SAME Firebase project, otherwise Google sign-in fails.
+const env = import.meta.env
+const projectId = env.VITE_FIREBASE_PROJECT_ID
+
 const firebaseConfig = {
-  apiKey:import.meta.env.VITE_FIREBASE_API_KEY,
-  authDomain: "website-bulder-ai.firebaseapp.com",
-  projectId: "website-bulder-ai",
-  storageBucket: "website-bulder-ai.firebasestorage.app",
-  messagingSenderId: "1022538780408",
-  appId: "1:1022538780408:web:d5ae1fd1438ce94cab350d"
+  apiKey: env.VITE_FIREBASE_API_KEY,
+  authDomain: env.VITE_FIREBASE_AUTH_DOMAIN || (projectId && `${projectId}.firebaseapp.com`),
+  projectId,
+  storageBucket: env.VITE_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+  appId: env.VITE_FIREBASE_APP_ID,
 };
 
-// Initialize Firebase
 let auth = null
 let provider = null
 
-if (firebaseConfig.apiKey) {
+if (firebaseConfig.apiKey && firebaseConfig.authDomain) {
   const app = initializeApp(firebaseConfig)
   auth = getAuth(app)
   provider = new GoogleAuthProvider()
+  provider.setCustomParameters({ prompt: "select_account" })
 } else {
-  console.warn("Firebase is not configured. Set VITE_FIREBASE_API_KEY in client/.env to enable Google sign-in.")
+  console.warn("Firebase is not configured. Set VITE_FIREBASE_API_KEY and VITE_FIREBASE_PROJECT_ID in client/.env to enable Google sign-in.")
 }
 
-export {auth,provider}
+export { auth, provider }

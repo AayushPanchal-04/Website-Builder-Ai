@@ -1,5 +1,5 @@
 import { PLANS } from "../config/plan.js"
-import stripe from "../config/stripe.js"
+import getStripe from "../config/stripe.js"
 
 export const billing=async (req,res)=>{
 try {
@@ -9,7 +9,7 @@ try {
     if(!plan || plan.price==0){
         return res.status(400).json({message:"invalid paid plan"})
     }
-   const session=await stripe.checkout.sessions.create({
+   const session=await getStripe().checkout.sessions.create({
     mode:"payment",
     payment_method_types:["card"],
     line_items:[

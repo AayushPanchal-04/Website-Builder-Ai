@@ -24,6 +24,10 @@ app.use(cors({
     credentials:true
 }))
 
+app.get(["/","/api"],(req,res)=>{
+    res.send("server is running")
+})
+
 // Make sure MongoDB is connected (and reused) before any API route runs.
 app.use(async (req,res,next)=>{
     await connectDb()

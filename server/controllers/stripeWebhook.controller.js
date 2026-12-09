@@ -1,11 +1,11 @@
-import stripe from "../config/stripe.js";
+import getStripe from "../config/stripe.js"
 import User from "../models/user.model.js";
 
 export const stripeWebhook=async (req,res) => {
     const sig=req.headers["stripe-signature"]
     let event;
     try {
-        event=stripe.webhooks.constructEvent(
+        event=getStripe().webhooks.constructEvent(
         req.body,
         sig,
         process.env.STRIPE_WEBHOOK_SECRET

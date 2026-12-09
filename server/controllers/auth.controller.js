@@ -1,5 +1,15 @@
 import User from "../models/user.model.js"
 import jwt from "jsonwebtoken"
+
+// On Vercel (HTTPS) the frontend and backend may live on different domains,
+// so the cookie must be SameSite=None + Secure to be sent cross-site.
+// Locally (plain http) browsers reject Secure cookies, so keep the old settings.
+const isProd=!!process.env.VERCEL || process.env.NODE_ENV==="production"
+const cookieOptions={
+    httpOnly:true,
+    secure:isProd,
+    sameSite:isProd ? "none" : "strict",
+}
 export const googleAuth=async (req,res)=>{
 try {
     const {name,email,avatar}=req.body
@@ -15,9 +25,7 @@ try {
     const token=await jwt.sign({id:user._id},process.env.JWT_SECRET,{expiresIn:"7d"})
 
     res.cookie("token",token,{
-        httpOnly:true,
-        secure:false,
-        sameSite:"strict",
+        ...cookieOptions,
         maxAge:7*24*60*60*1000
     })
 
@@ -31,11 +39,7 @@ try {
 
 export const logOut=async (req,res)=>{
 try {
-     res.clearCookie("token",{
-        httpOnly:true,
-        secure:false,
-        sameSite:"strict"
-    })
+     res.clearCookie("token",cookieOptions)
 
     return res.status(200).json({message :"log out successfully"})
 } catch (error) {

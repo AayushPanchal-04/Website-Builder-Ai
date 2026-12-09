@@ -18,7 +18,7 @@ app.use(express.json())
 app.use(cookieParser())
 app.use(cors({
     origin:(origin,callback)=>{
-        const allowed=[process.env.FRONTEND_URL,"http://localhost:5173"].filter(Boolean)
+        const allowed=[process.env.FRONTEND_URL,"http://localhost:5173"].filter(Boolean).map(u=>u.trim().replace(/\/+$/,""))
         callback(null,!origin || allowed.includes(origin))
     },
     credentials:true

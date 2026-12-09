@@ -246,7 +246,7 @@ function Home() {
         const handleGetAllWebsites = async () => {
             try {
                 const result = await axios.get(`${serverUrl}/api/website/get-all`, { withCredentials: true })
-                setWebsites(result.data || [])
+                setWebsites(Array.isArray(result.data) ? result.data : [])
             } catch (error) {
                 console.log(error)
             }

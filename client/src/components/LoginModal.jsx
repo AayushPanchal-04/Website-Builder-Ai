@@ -20,6 +20,7 @@ const dispatch=useDispatch()
                 email:result.user.email,
                 avatar:result.user.photoURL
             },{withCredentials:true})
+            if(!data || typeof data !== "object" || !data._id) throw new Error("Server did not return a user. Is the API deployed?")
             dispatch(setUserData(data))
             onClose()
         } catch (error) {

@@ -1,5 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react'
-import { AnimatePresence, motion, useInView } from "motion/react"
+import React, { useEffect, useState } from 'react'
+import { AnimatePresence, motion } from "motion/react"
 import LoginModal from '../components/LoginModal'
 import { useDispatch, useSelector } from 'react-redux'
 import {
@@ -31,13 +31,6 @@ const NAV_LINKS = [
     { label: "How it works", href: "#how" },
     { label: "Showcase", href: "#showcase" },
     { label: "FAQ", href: "#faq" },
-]
-
-const STATS = [
-    { value: 25, suffix: "K+", label: "Websites generated" },
-    { value: 1.2, suffix: "M+", label: "Lines of code shipped", decimals: 1 },
-    { value: 8, suffix: "s", label: "Median build time" },
-    { value: 4.9, suffix: "/5", label: "Average rating", decimals: 1 },
 ]
 
 const STEPS = [
@@ -181,36 +174,6 @@ const PLAN_PREVIEW = [
         popular: false,
     },
 ]
-
-function CountUp({ to, suffix = "", decimals = 0, duration = 1.6 }) {
-    const ref = useRef(null)
-    const inView = useInView(ref, { once: true, amount: 0.4 })
-    const [value, setValue] = useState(0)
-
-    useEffect(() => {
-        if (!inView) return
-        let raf
-        const start = performance.now()
-        const tick = (now) => {
-            const p = Math.min((now - start) / (duration * 1000), 1)
-            const eased = 1 - Math.pow(1 - p, 3)
-            setValue(to * eased)
-            if (p < 1) raf = requestAnimationFrame(tick)
-        }
-        raf = requestAnimationFrame(tick)
-        return () => cancelAnimationFrame(raf)
-    }, [inView, to, duration])
-
-    return (
-        <span ref={ref}>
-            {value.toLocaleString(undefined, {
-                minimumFractionDigits: decimals,
-                maximumFractionDigits: decimals,
-            })}
-            {suffix}
-        </span>
-    )
-}
 
 function SectionLabel({ children }) {
     return (
@@ -514,27 +477,6 @@ function Home() {
                     </div>
                 </section>
             )}
-
-            {/* ---------------- STATS ---------------- */}
-            <section className='border-y border-white/10 bg-white/[0.02]'>
-                <div className='max-w-7xl mx-auto px-6 py-16 grid grid-cols-2 md:grid-cols-4 gap-10'>
-                    {STATS.map((s, i) => (
-                        <motion.div
-                            key={s.label}
-                            initial={{ opacity: 0, y: 24 }}
-                            whileInView={{ opacity: 1, y: 0 }}
-                            viewport={{ once: true, amount: 0.4 }}
-                            transition={{ delay: i * 0.08 }}
-                            className='text-center md:text-left'
-                        >
-                            <p className='text-4xl md:text-5xl font-bold tracking-tight'>
-                                <CountUp to={s.value} suffix={s.suffix} decimals={s.decimals || 0} />
-                            </p>
-                            <p className='mt-2 font-mono text-xs tracking-wider uppercase text-zinc-500'>{s.label}</p>
-                        </motion.div>
-                    ))}
-                </div>
-            </section>
 
             {/* ---------------- HOW IT WORKS ---------------- */}
             <section id='how' className='max-w-7xl mx-auto px-6 py-28 scroll-mt-24'>
